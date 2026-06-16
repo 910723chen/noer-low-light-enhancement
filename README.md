@@ -15,9 +15,7 @@ The main contribution is **NOER**: a preliminary synthetic protocol for evaluati
 - `results/`
   - Synthetic images, processed outputs, comparison strips, CSV tables, and NOER metric results.
 - `docs/`
-  - Research notes, experiment plan, report drafts, paper matrix, and presentation scripts.
-- `presentation/`
-  - Presentation deck and English presentation script.
+  - Research notes, experiment plan, report drafts, and paper matrix.
 
 ## Project Summary
 
