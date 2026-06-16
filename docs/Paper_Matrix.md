@@ -4,7 +4,7 @@
 
 **A Comparative Study of Efficient Low-Light Image Enhancement and Denoising Methods**
 
-中文題目：**高效率低光影像增強與去噪方法比較研究**
+
 
 ## Core Papers and Sources
 

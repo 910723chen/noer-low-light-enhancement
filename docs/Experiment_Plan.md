@@ -2,7 +2,7 @@
 
 ## Research Goal
 
-比較傳統與深度學習低光影像增強方法，觀察它們在三個面向上的 trade-off：
+Comparing traditional and deep learning-based low-light image enhancement methods, we observe their trade-offs in three aspects:
 
 1. Image quality
 2. Noise robustness
@@ -10,7 +10,7 @@
 
 ## Minimum Viable Experiment
 
-如果時間有限，建議至少完成以下三個方法：
+If time is limited, it is recommended to complete at least the following three methods:
 
 ```text
 Input low-light image
@@ -19,7 +19,7 @@ Input low-light image
     -> HVI-CIDNet
 ```
 
-這樣已經可以形成完整研究，因為它包含：
+This constitutes a complete study because it includes:
 
 - one simple baseline
 - one traditional image-processing baseline
@@ -27,7 +27,7 @@ Input low-light image
 
 ## Full Experiment
 
-完整版本可以加入：
+The full version can include:
 
 ```text
 Input low-light image
@@ -224,20 +224,4 @@ Measure whether the method is practical.
 | HVI-CIDNet | | | |
 | ReDDiT | | | |
 
-## Final Analysis Structure
 
-When analyzing results, use this order:
-
-1. Compare traditional methods vs deep learning methods.
-2. Discuss whether higher PSNR matches better visual quality.
-3. Explain whether enhancement amplifies noise.
-4. Compare runtime and practical usability.
-5. Answer the three research questions.
-
-## Expected Conclusion Format
-
-Example:
-
-```text
-HVI-CIDNet provides the best balance between visual quality and efficiency among the tested methods. Gamma correction is fast but unstable, while CLAHE improves contrast but may amplify noise. Diffusion-based enhancement can produce strong perceptual quality, but its runtime makes it less suitable for real-time applications. For noisy low-light inputs, denoising before enhancement is generally more stable than enhancing directly.
-```

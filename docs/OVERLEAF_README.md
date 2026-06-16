@@ -16,7 +16,7 @@ Required folders:
 - `results/data/`
   - CSV files used as reproducibility evidence
 
-Important generated CSV files:
+Important CSV files:
 
 - `basic_results.csv`: per-scene basic experiment metrics
 - `method_summary.csv`: average basic experiment summary
@@ -33,9 +33,3 @@ Important generated CSV files:
 - `robustness_auc_summary.csv`: PSNR area-under-curve robustness summary
 - `pareto_front_summary.csv`: quality-runtime-NAI Pareto analysis
 - `failure_case_summary.csv`: worst and best cases across the NOER sweep
-
-Before submission:
-
-- Replace `Student Author`, `Department / University Name`, and `student@example.com`.
-- If a page limit is required, shorten the literature landscape table or move some analysis tables to an appendix.
-- The current paper is designed as a medium-to-rich course research paper, not a final peer-reviewed benchmark paper.
