@@ -655,7 +655,7 @@ ${tableRows}
 These results are useful as **basic preliminary evidence** and presentation material. They should not be presented as final SOTA results. A stronger final experiment should add LOL dataset images and at least one deep-learning model such as HVI-CIDNet.
 `;
 
-await fs.writeFile(path.join(RESULTS, "Basic_Experiment_Results_ZH.md"), summaryMd, "utf8");
+await fs.writeFile(path.join(RESULTS, "Basic_Experiment_Results.md"), summaryMd, "utf8");
 
 const noerMethods = [
   ["Noisy low-light input", (x) => clone(x), "input"],
@@ -1000,7 +1000,7 @@ ${osiTable}
 - [NOER order sensitivity](../data/noer_order_sensitivity.csv)
 `;
 
-await fs.writeFile(path.join(INNOVATION_DIR, "NOER_Protocol_Results_ZH.md"), noerMd, "utf8");
+await fs.writeFile(path.join(INNOVATION_DIR, "NOER_Protocol_Results.md"), noerMd, "utf8");
 
 console.log(
   JSON.stringify(
