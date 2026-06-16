@@ -48,7 +48,8 @@ The experiment script is designed to run locally with Node.js. Results already i
 To regenerate the synthetic benchmark results:
 
 ```bash
+npm install
 npm run experiment
 ```
 
-Before final academic submission, replace placeholder author information in the LaTeX/PDF with the correct student, department, course, and contact details required by the instructor.
+The primary report for review is `paper/NOER_Preliminary_Synthetic_Protocol.pdf`. The LaTeX source and an Overleaf-ready copy are included under `paper/`.
