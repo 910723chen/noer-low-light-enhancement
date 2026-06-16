@@ -7,7 +7,7 @@ The main contribution is **NOER**: a preliminary synthetic protocol for evaluati
 ## Repository Contents
 
 - `paper/`
-  - Final reviewed PDF draft: `NOER_Preliminary_Synthetic_Protocol.pdf`
+  - Primary report PDF: `NOER_Preliminary_Synthetic_Protocol.pdf`
   - Main LaTeX source: `IEEE_NOER_Low_Light_Paper.tex`
   - Overleaf-ready source package under `paper/overleaf/`
 - `scripts/`
