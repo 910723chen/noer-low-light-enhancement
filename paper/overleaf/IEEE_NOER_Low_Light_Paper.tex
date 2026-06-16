@@ -1,0 +1,804 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\pgfplotsset{compat=1.18}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\graphicspath{{results/figures/}{results/images/}{results/innovation/}}
+
+\definecolor{noerblue}{RGB}{43,103,185}
+\definecolor{noergreen}{RGB}{32,139,93}
+\definecolor{noerred}{RGB}{197,74,61}
+\definecolor{noerorange}{RGB}{225,140,41}
+\definecolor{noerpurple}{RGB}{116,82,164}
+
+\begin{document}
+
+\title{NOER: A Preliminary Synthetic Protocol for Noise-Order Robustness in Low-Light Enhancement Pipelines}
+
+\author{
+\IEEEauthorblockN{Student Author}
+\IEEEauthorblockA{
+Image Processing Course Project\\
+Department / University Name\\
+Email: student@example.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Low-light image enhancement is often evaluated by brightness recovery and image similarity metrics. However, noisy low-light inputs can expose a separate problem: enhancement operations may amplify hidden high-frequency artifacts, and the order of enhancement and denoising may change the final result. This paper presents NOER, a Noise-Order Enhancement Robustness protocol for controlled evaluation of restoration quality, noise robustness, operation-order sensitivity, artifact behavior, and prototype runtime. The study is deliberately limited to a synthetic benchmark with four scene types, five noise levels, 140 noise-sweep evaluations, and 32 additional default-noise evaluations. It compares gamma correction, a CLAHE-like local contrast baseline, median denoising, and combined enhancement-denoising pipelines. In addition to PSNR and SSIM, NOER reports Noise Robustness Slope (NRS), Order Sensitivity Index (OSI), Noise Amplification Index (NAI), and a transparent composite NOER-Score. Under this synthetic setting, denoise-gamma pipelines obtain the strongest objective quality and composite score, while the CLAHE-like baseline is more sensitive to operation order and tends to amplify high-frequency residual error. The results should be interpreted as a reproducible preliminary evaluation protocol, not as a deployment-level comparison of modern learned LLIE methods.
+\end{abstract}
+
+\begin{IEEEkeywords}
+low-light image enhancement, denoising, image restoration, robustness, operation order, synthetic benchmark, PSNR, SSIM
+\end{IEEEkeywords}
+
+\section{Introduction}
+Low-light images appear in night photography, surveillance cameras, mobile imaging, medical images, and autonomous driving. These images are difficult to restore because low brightness is not the only degradation. In practice, dark images often contain weak contrast, color shift, lost detail, and sensor noise. A simple enhancement operation can increase the brightness of dark pixels, but it can also make previously hidden noise visible.
+
+Recent low-light image enhancement (LLIE) methods improve image quality using Retinex decomposition, curve estimation, learned color spaces, diffusion models, and efficient image restoration architectures \cite{retinexnet,kind,zerodce,hvi,hvip,reddit,eamamba}. These methods show that LLIE is no longer only a contrast adjustment problem. It is closer to a restoration pipeline that must balance visibility, detail preservation, artifact control, and computational cost.
+
+This project starts from a practical observation: when an input image is both dark and noisy, the order of enhancement and denoising may change the final result. For example, denoising before gamma correction may suppress noise before it is brightened, while denoising after contrast enhancement may remove artifacts that were made stronger by local contrast expansion. Existing LLIE papers often report PSNR, SSIM, LPIPS, or visual examples, but a controlled synthetic study can still add value by isolating the effect of noise level and operation order in a reproducible setting.
+
+\subsection{Research Questions}
+This paper studies four research questions.
+\begin{itemize}
+\item RQ1: Do simple enhancement methods improve objective quality on noisy low-light images?
+\item RQ2: Does combining denoising with enhancement improve robustness compared with enhancement alone?
+\item RQ3: How sensitive are enhancement-denoising pipelines to operation order?
+\item RQ4: Which pipeline gives the best trade-off among quality, noise suppression, order stability, and runtime?
+\end{itemize}
+
+\subsection{Hypotheses}
+The experiment is guided by four hypotheses. H1: gamma correction will improve global brightness and PSNR compared with the low-light input, but will become less reliable as noise increases. H2: CLAHE-like enhancement will improve local visibility, but will amplify high-frequency residual error. H3: adding denoising to enhancement will reduce NAI and improve robustness. H4: operation order will matter more for local contrast enhancement than for global gamma correction.
+
+\subsection{Contributions}
+The contributions are as follows.
+\begin{itemize}
+\item A reproducible preliminary benchmark for four synthetic scene types: object, document, texture, and street-like images.
+\item NOER, a protocol that evaluates Noise Robustness Slope, Order Sensitivity Index, and Noise Amplification Index.
+\item A composite NOER-Score that combines quality, stability, artifact suppression, and prototype runtime under an explicitly stated weighting scheme.
+\item Scene-level and weight-sensitivity analyses that test whether the ranking is stable beyond a single average metric.
+\item A medium-scale preliminary experiment with 172 total evaluations and multiple qualitative and quantitative figures.
+\end{itemize}
+
+\section{Related Work}
+\subsection{Retinex and Decomposition-Based LLIE}
+Retinex theory motivates many LLIE methods by separating an image into reflectance and illumination components. RetinexNet introduced the LOL dataset and learned Retinex-style decomposition for paired low-light enhancement \cite{retinexnet}. KinD also follows a decomposition idea, separating illumination adjustment from reflectance restoration to improve low-light visibility and remove degradations \cite{kind}.
+
+\subsection{Curve and Color-Space Enhancement}
+Curve-based enhancement methods estimate nonlinear mappings for brightness recovery. Zero-DCE formulates enhancement as pixel-wise curve estimation and trains with non-reference losses, making it attractive for practical settings where paired data are unavailable \cite{zerodce}. More recently, HVI-CIDNet argues that standard sRGB and HSV spaces may produce color bias or artifacts in LLIE, and proposes an HVI color space with a color-intensity decoupling network \cite{hvi}. HVI-CIDNet+ extends this direction toward extreme-dark enhancement with additional prior-guided restoration, which further motivates evaluating artifact behavior rather than brightness alone \cite{hvip}. These learned models are reviewed as motivation and future NOER targets; they are not experimental baselines in this paper.
+
+\subsection{Efficient and Generative Restoration}
+Diffusion models can produce strong restoration quality, but iterative sampling is expensive. ReDDiT targets efficient diffusion for LLIE by using reflectance-aware trajectory refinement and distillation, reducing the number of sampling steps while preserving quality \cite{reddit}. Efficient state-space image restoration models such as EAMamba are also relevant because they target low-level restoration tasks including denoising with improved long-range modeling efficiency \cite{eamamba}.
+
+\subsection{Classical Baselines}
+Traditional methods remain useful for controlled analysis because they are interpretable and easy to reproduce. Gamma correction changes brightness through a nonlinear intensity mapping. CLAHE improves local contrast by applying contrast-limited adaptive histogram equalization \cite{clahe}. Median filtering is a classical local denoising baseline. These methods are not expected to outperform modern deep models, but they make the effect of noise and operation order easier to observe.
+
+\subsection{Evaluation Perspective}
+PSNR and SSIM are widely used full-reference image quality metrics \cite{ssim}, but they do not directly explain whether a method amplifies noise or whether a pipeline is sensitive to the order of its operations. This is the motivation for NOER: it does not replace PSNR and SSIM, but adds robustness-oriented measurements around them.
+
+\begin{table*}[t]
+\caption{Literature Landscape and Relation to This Project}
+\label{tab:literature}
+\centering
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Research direction & Representative work & Main idea & Relation to NOER\\
+\midrule
+Raw low-light imaging & SID \cite{sid} & raw short-exposure to long-exposure learning & motivates noise-aware evaluation\\
+Retinex decomposition & RetinexNet, KinD \cite{retinexnet,kind} & illumination-reflectance separation & motivates enhancement/restoration view\\
+Zero-reference curves & Zero-DCE \cite{zerodce} & learn enhancement curves without paired labels & motivates lightweight baseline comparison\\
+Efficient unrolling & RUAS \cite{ruas} & Retinex-inspired architecture search & supports efficiency-aware evaluation\\
+Distribution modeling & LLFlow \cite{llflow} & normalizing flow for one-to-many enhancement & shows LLIE ambiguity and artifacts\\
+Color-space design & HVI-CIDNet \cite{hvi} & low-light color/intensity decoupling & candidate future method under NOER\\
+Extreme-dark LLIE & HVI-CIDNet+ \cite{hvip} & prior-guided HVI restoration & motivates real-data extension\\
+Efficient diffusion & ReDDiT \cite{reddit} & trajectory refinement and distillation & candidate high-quality method under NOER\\
+Restoration backbones & EAMamba \cite{eamamba} & efficient state-space restoration & candidate denoising/restoration module\\
+Perceptual quality & LPIPS \cite{lpips} & deep feature perceptual similarity & future metric beyond PSNR/SSIM\\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\section{Proposed NOER Protocol}
+NOER stands for Noise-Order Enhancement Robustness. It is an evaluation protocol, not a new restoration model. Instead of treating low-light enhancement as only an input-output mapping, NOER treats it as a pipeline that may include both enhancement and denoising. Fig.~\ref{fig:framework} summarizes the evaluation flow.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+node distance=8mm and 9mm,
+box/.style={draw, rounded corners, align=center, minimum height=8mm, minimum width=26mm, font=\footnotesize},
+metric/.style={draw, align=center, minimum height=8mm, minimum width=25mm, font=\footnotesize, fill=black!4},
+arrow/.style={-{Latex}, thick}
+]
+\node[box, fill=noerblue!10] (clean) {Clean\\reference};
+\node[box, fill=noerblue!10, right=of clean] (low) {Low-light\\simulation};
+\node[box, fill=noerorange!12, right=of low] (noise) {Noise sweep\\$\sigma=0$ to $0.115$};
+\node[box, fill=noergreen!12, right=of noise] (pipe) {Enhance / denoise\\pipeline};
+\node[metric, right=of pipe] (metrics) {PSNR, SSIM\\runtime};
+\node[metric, below=of noise] (noer) {NRS, OSI, NAI\\NOER-Score};
+\draw[arrow] (clean) -- (low);
+\draw[arrow] (low) -- (noise);
+\draw[arrow] (noise) -- (pipe);
+\draw[arrow] (pipe) -- (metrics);
+\draw[arrow] (metrics.south) |- (noer.east);
+\draw[arrow] (noise.south) -- (noer.north);
+\end{tikzpicture}
+\caption{Overview of the proposed NOER protocol. A clean reference is degraded into low-light and noisy low-light inputs. Enhancement and denoising pipelines are evaluated with conventional quality metrics and additional robustness metrics.}
+\label{fig:framework}
+\end{figure*}
+
+\subsection{Evaluation Procedure}
+For each clean image $g$, NOER first creates a low-light image $l$, then adds a controlled amount of noise to obtain $n_\sigma$. Each method or pipeline $m$ produces an output $x_{m,\sigma}$. The output is compared with the clean reference using quality and robustness metrics. The procedure is:
+\begin{enumerate}
+\item Generate clean synthetic reference scenes with different structures.
+\item Simulate low-light degradation and add noise levels $\sigma$.
+\item Apply each enhancement-only or enhancement-denoising pipeline.
+\item Compute PSNR, SSIM, MAE, brightness error, NAI, and runtime.
+\item Fit NRS, compute OSI for paired orders, and rank methods using NOER-Score.
+\end{enumerate}
+
+\begin{table}[t]
+\caption{NOER Experimental Matrix}
+\label{tab:matrix}
+\centering
+\footnotesize
+\begin{tabular}{lc}
+\toprule
+Component & Count\\
+\midrule
+Synthetic scenes & 4\\
+Noise levels in NOER sweep & 5\\
+Pipelines in NOER sweep & 7\\
+NOER scene-noise-pipeline evaluations & 140\\
+Pipelines in default-noise experiment & 8\\
+Default-noise evaluations & 32\\
+Total reported evaluations & 172\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Noise Robustness Slope}
+Let $\sigma_i$ be the synthetic noise level and $P_{m,i}$ be the PSNR of method $m$ at that noise level. The Noise Robustness Slope (NRS) is the fitted linear slope of PSNR over noise:
+\begin{equation}
+\mathrm{NRS}(m)=
+\frac{\sum_i(\sigma_i-\bar{\sigma})(P_{m,i}-\bar{P}_m)}
+{\sum_i(\sigma_i-\bar{\sigma})^2}.
+\end{equation}
+A strongly negative NRS indicates that a method loses PSNR quickly as input noise increases. In this study, a very large positive or negative slope is interpreted as instability, because the output quality depends strongly on noise level.
+
+\subsection{Order Sensitivity Index}
+For an enhancement operation $E$ and denoising operation $D$, two orders are compared: $D \rightarrow E$ and $E \rightarrow D$. The PSNR-based Order Sensitivity Index is
+\begin{equation}
+\mathrm{OSI}_{P} =
+\left|P(D \rightarrow E)-P(E \rightarrow D)\right|.
+\end{equation}
+The SSIM-based index is
+\begin{equation}
+\mathrm{OSI}_{S} =
+\left|S(D \rightarrow E)-S(E \rightarrow D)\right|.
+\end{equation}
+A larger OSI means that pipeline ordering has a stronger effect.
+
+\subsection{Noise Amplification Index}
+To estimate whether enhancement amplifies high-frequency error, NOER uses a Noise Amplification Index (NAI). Let $L(\cdot)$ be a $3\times3$ discrete Laplacian high-pass operator applied to luminance $Y=0.299R+0.587G+0.114B$, and let $x_m$ be the output of method $m$. With ground truth $g$ and noisy input $n$, the index is
+\begin{equation}
+\mathrm{NAI}(m)=
+\frac{\frac{1}{N}\sum_p |L(x_m)_p-L(g)_p|}
+{\epsilon_0+\frac{1}{N}\sum_p |L(n)_p-L(g)_p|}.
+\end{equation}
+The implementation uses $\epsilon_0=10^{-8}$ on normalized image values to avoid division by a near-zero denominator. Values above 1 indicate more high-frequency residual error than the noisy input, while values below 1 indicate residual suppression. NAI is therefore an artifact-oriented diagnostic, not a perceptual quality metric.
+
+\subsection{Composite NOER-Score}
+To compare methods with a single summary value, this paper defines a composite score:
+\begin{equation}
+\mathrm{Score}=0.40Q+0.25R+0.25A+0.10T.
+\end{equation}
+Here $Q$ is the average of min-max normalized mean PSNR and mean SSIM over the compared methods in the same experiment, $R=1/(1+|\mathrm{NRS}|/20)$ is a noise-stability term, $A=1/(1+\max(0,\mathrm{NAI}-1))$ is an artifact-suppression term, and $T=1/(1+t/500)$ is a prototype-runtime term using runtime $t$ in milliseconds. Because $Q$ is normalized within the evaluated method set, NOER-Score is intended for ranking methods under the same experimental cohort, not for comparing unrelated studies.
+
+The score is intentionally transparent rather than learned. The default weights emphasize image quality while still accounting for robustness, artifact suppression, and implementation cost. If a user cares more about runtime or artifact suppression, the weights can be changed and the ranking can be recomputed. The later weight-sensitivity analysis checks whether the main conclusion depends on the chosen default weights.
+
+\section{Experimental Setup}
+\subsection{Dataset Construction}
+The benchmark uses four generated reference scenes: object, document, texture, and street-like images. Each reference image is converted into a low-light image through nonlinear darkening and color-dependent attenuation. Gaussian noise is then added at five levels: $\sigma \in \{0.000, 0.025, 0.055, 0.085, 0.115\}$. Because the clean reference is known, PSNR and SSIM can be computed directly \cite{ssim}. This design intentionally favors controllability and reproducibility; it does not model demosaicing, camera response functions, compression, or spatially varying real sensor noise.
+
+The low-light simulation is modeled channel-wise as
+\begin{equation}
+l^c=\mathrm{clip}\left(\alpha_c g_c^{\eta_c}+\beta_c+\epsilon_c\right),
+\end{equation}
+where $g_c$ is the clean reference channel, $\alpha_c$ controls channel attenuation, $\eta_c$ controls nonlinear darkening, $\beta_c$ is a small color-dependent offset, and $\epsilon_c$ is weak base noise. The noisy low-light input is then
+\begin{equation}
+n_\sigma=\mathrm{clip}\left(l+\mathcal{N}(0,\sigma^2)\right).
+\end{equation}
+
+\begin{table}[t]
+\caption{Synthetic Scene Design}
+\label{tab:scenes}
+\centering
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Scene & Main content & Stress factor\\
+\midrule
+Objects & colored shapes, edges & color and edge recovery\\
+Document & text-like bars, paper tone & contrast and readability\\
+Texture & sinusoidal/checker patterns & detail and noise confusion\\
+Street-like & buildings, lamps, road & local contrast in dark regions\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compared Pipelines}
+The experiment evaluates seven NOER pipelines: noisy low-light input, gamma correction, CLAHE-like enhancement, denoise then gamma, gamma then denoise, denoise then CLAHE-like enhancement, and CLAHE-like enhancement then denoise. A separate basic experiment also includes median denoising alone. The CLAHE-like operator is a simplified local contrast baseline in the JavaScript prototype, so its results should not be interpreted as a complete OpenCV CLAHE benchmark. These baselines are intentionally lightweight and reproducible without GPU training.
+
+\begin{table}[t]
+\caption{Method Taxonomy}
+\label{tab:taxonomy}
+\centering
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Pipeline & Type & Main expected risk\\
+\midrule
+Gamma & global enhancement & noise brightening\\
+CLAHE-like & local enhancement & local noise amplification\\
+Median & denoising only & under-enhancement\\
+Denoise $\rightarrow$ Gamma & restoration pipeline & higher runtime\\
+Gamma $\rightarrow$ Denoise & restoration pipeline & possible smoothing\\
+Denoise $\rightarrow$ CLAHE & restoration pipeline & weak final brightness\\
+CLAHE $\rightarrow$ Denoise & restoration pipeline & contrast artifact smoothing\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Implementation}
+All experiments are implemented in a local JavaScript script using PNG image input and output. The implementation generates the synthetic images, applies the enhancement and denoising pipelines, computes PSNR, global SSIM, MAE, brightness recovery error, high-frequency residual error, and runtime, then exports CSV and image artifacts. Runtime is therefore a local relative measurement of this prototype implementation, not a hardware-independent benchmark or a fair comparison with optimized CPU/GPU libraries.
+
+\begin{figure*}[t]
+\centering
+\begin{tabular}{cc}
+\includegraphics[width=0.48\textwidth]{objects_comparison_strip.png} &
+\includegraphics[width=0.48\textwidth]{document_comparison_strip.png}\\
+\end{tabular}
+\caption{Qualitative examples from the object and document scenes. Each compact strip contains the clean reference, low-light input, noisy low-light input, and processed outputs from the evaluated baselines; the strips are used for visual orientation, while the quantitative tables carry the main comparison.}
+\label{fig:qual_a}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\begin{tabular}{cc}
+\includegraphics[width=0.48\textwidth]{texture_comparison_strip.png} &
+\includegraphics[width=0.48\textwidth]{street_like_comparison_strip.png}\\
+\end{tabular}
+\caption{Qualitative examples from the texture and street-like scenes. These scenes include different edge, texture, and local-contrast patterns, which help expose noise amplification and detail loss; detailed claims are supported by PSNR, SSIM, NAI, and order-sensitivity results.}
+\label{fig:qual_b}
+\end{figure*}
+
+\section{Results}
+\subsection{Basic Quality and Runtime}
+Table~\ref{tab:basic} reports the default-noise experiment. Gamma correction improves PSNR from 8.64 dB to 14.42 dB and global SSIM from 0.243 to 0.586. The best average quality is obtained by the denoise-gamma pipelines, which reach 15.66 dB PSNR and 0.632 global SSIM. Median denoising alone is not enough because it suppresses noise without recovering illumination. Runtime values in this table should be read only as prototype measurements from the local JavaScript implementation.
+
+\begin{table}[t]
+\caption{Basic Experiment Results}
+\label{tab:basic}
+\centering
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Method & PSNR & SSIM & Time (ms)\\
+\midrule
+Low-light input & 8.64 & 0.243 & 0.76\\
+Gamma & 14.42 & 0.586 & 15.69\\
+CLAHE-like & 12.19 & 0.519 & 10.25\\
+Median denoise & 8.60 & 0.232 & 469.33\\
+Denoise $\rightarrow$ Gamma & 15.66 & 0.632 & 483.67\\
+Gamma $\rightarrow$ Denoise & 15.66 & 0.632 & 573.38\\
+Denoise $\rightarrow$ CLAHE & 11.87 & 0.513 & 555.37\\
+CLAHE $\rightarrow$ Denoise & 13.52 & 0.625 & 561.66\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Component Ablation Against the Noisy Input}
+Table~\ref{tab:improvement} compares each pipeline with the noisy low-light input averaged over the NOER sweep. This table is an ablation-style view because it separates enhancement-only methods from enhancement-denoising combinations. Gamma correction improves PSNR by 5.68 dB but increases NAI by 0.19. CLAHE-like enhancement improves PSNR by only 2.81 dB and increases NAI by 0.76. In contrast, denoise-gamma improves PSNR by 6.95 dB while reducing NAI by 0.41. This supports the claim that enhancement and denoising should be evaluated together.
+
+\begin{table}[t]
+\caption{Ablation Against Noisy Low-Light Input}
+\label{tab:improvement}
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Method & $\Delta$PSNR & $\Delta$SSIM & $\Delta$NAI & NRS\\
+\midrule
+G$\rightarrow$D & 6.95 & 0.400 & -0.408 & -12.04\\
+D$\rightarrow$G & 6.95 & 0.400 & -0.408 & -12.04\\
+Gamma & 5.68 & 0.340 & 0.189 & -37.13\\
+C$\rightarrow$D & 4.19 & 0.344 & -0.108 & 19.40\\
+D$\rightarrow$C & 2.97 & 0.259 & -0.028 & 17.68\\
+CLAHE-like & 2.81 & 0.240 & 0.761 & -7.63\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Scene-Level Behavior}
+Average results are useful, but scene types can change the ranking. Table~\ref{tab:scene_level} shows the best method by scene in the default-noise experiment. Gamma-denoise is strongest on the object, document, and texture scenes by PSNR, while CLAHE-denoise is best on the street-like scene. This suggests that local contrast methods can be useful when the image contains many local dark structures, but they need denoising to control artifacts.
+
+\begin{table}[t]
+\caption{Scene-Level Best Methods in the Basic Experiment}
+\label{tab:scene_level}
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Scene & Best PSNR method & PSNR & Best SSIM method & SSIM & C$\rightarrow$D PSNR\\
+\midrule
+Document & G$\rightarrow$D & 11.85 & Gamma & 0.650 & 9.15\\
+Objects & G$\rightarrow$D & 16.33 & G$\rightarrow$D & 0.632 & 13.38\\
+Street-like & C$\rightarrow$D & 17.86 & C$\rightarrow$D & 0.714 & 17.86\\
+Texture & G$\rightarrow$D & 16.62 & C$\rightarrow$D & 0.676 & 13.67\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Best-Method Frequency}
+Instead of only using average PSNR, Table~\ref{tab:best_frequency} counts how often each method is best or tied for best across the 20 scene-noise pairs in the NOER sweep. Denoise-gamma and gamma-denoise tie as best by PSNR in 17 out of 20 cases. Gamma correction is best or tied by SSIM in 7 cases, which shows that the fastest baseline remains competitive under some conditions, even though it is less robust by NRS and NAI.
+
+\begin{table}[t]
+\caption{Best or Tied-Best Frequency Across 20 Scene-Noise Pairs}
+\label{tab:best_frequency}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Method & PSNR count & SSIM count\\
+\midrule
+Denoise $\rightarrow$ Gamma & 17 & 7\\
+Gamma $\rightarrow$ Denoise & 17 & 7\\
+Gamma & 2 & 7\\
+CLAHE $\rightarrow$ Denoise & 1 & 6\\
+Denoise $\rightarrow$ CLAHE & 0 & 0\\
+CLAHE-like & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Noise Robustness}
+Fig.~\ref{fig:psnr_curve} shows PSNR under increasing noise. Gamma correction starts with high PSNR at zero added noise, but its performance drops quickly as noise increases. In contrast, denoise-gamma pipelines are more stable across the noise sweep. CLAHE-like enhancement behaves differently: it can improve local contrast but does not consistently suppress noise.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=\linewidth,
+height=5.3cm,
+xlabel={Noise level $\sigma$},
+ylabel={PSNR (dB)},
+xmin=0, xmax=0.12,
+ymin=8, ymax=17,
+grid=both,
+legend style={font=\scriptsize, at={(0.03,0.03)}, anchor=south west},
+tick label style={font=\scriptsize},
+label style={font=\footnotesize}
+]
+\addplot[color=black, mark=*] coordinates {(0,8.64) (0.025,8.62) (0.055,8.56) (0.085,8.50) (0.115,8.45)};
+\addlegendentry{Noisy LL}
+\addplot[color=noerblue, mark=square*] coordinates {(0,16.04) (0.025,15.68) (0.055,14.41) (0.085,13.08) (0.115,11.97)};
+\addlegendentry{Gamma}
+\addplot[color=noerred, mark=triangle*] coordinates {(0,10.97) (0.025,12.06) (0.055,12.18) (0.085,11.30) (0.115,10.31)};
+\addlegendentry{CLAHE}
+\addplot[color=noergreen, mark=diamond*] coordinates {(0,16.03) (0.025,15.94) (0.055,15.66) (0.085,15.22) (0.115,14.66)};
+\addlegendentry{Denoise-Gamma}
+\addplot[color=noerpurple, mark=pentagon*] coordinates {(0,10.99) (0.025,12.36) (0.055,13.51) (0.085,13.62) (0.115,13.23)};
+\addlegendentry{CLAHE-Denoise}
+\end{axis}
+\end{tikzpicture}
+\caption{PSNR response under the NOER noise sweep. Denoise-gamma pipelines are more robust than gamma correction alone.}
+\label{fig:psnr_curve}
+\end{figure}
+
+\subsection{Robustness Area Under the Curve}
+NRS measures the slope of PSNR under increasing noise, but it does not directly measure the total quality retained across the whole sweep. Therefore, Table~\ref{tab:auc} reports the trapezoidal area under the PSNR-noise curve and its normalized value. Denoise-gamma and gamma-denoise obtain the highest normalized PSNR-AUC of 15.52 dB, followed by gamma correction at 14.23 dB. This confirms that the denoise-gamma result is not caused by only one favorable noise setting.
+
+\begin{table}[t]
+\caption{PSNR-AUC Robustness Summary}
+\label{tab:auc}
+\centering
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Method & Norm. AUC & Min PSNR & Max PSNR\\
+\midrule
+G$\rightarrow$D & 15.52 & 14.66 & 16.03\\
+D$\rightarrow$G & 15.52 & 14.66 & 16.03\\
+Gamma & 14.23 & 11.97 & 16.04\\
+C$\rightarrow$D & 12.95 & 10.99 & 13.62\\
+D$\rightarrow$C & 11.63 & 10.27 & 12.24\\
+CLAHE-like & 11.55 & 10.31 & 12.18\\
+Noisy LL & 8.55 & 8.45 & 8.64\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:noer} summarizes NOER robustness metrics. Gamma correction has a strong mean PSNR but also the steepest negative NRS, meaning it is highly affected by noise. CLAHE-like enhancement has the highest mean NAI, indicating stronger high-frequency residual amplification.
+
+\begin{table}[t]
+\caption{NOER Robustness Summary}
+\label{tab:noer}
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Method & PSNR & NRS & SSIM & NAI\\
+\midrule
+Noisy LL & 8.55 & -1.71 & 0.225 & 1.00\\
+Gamma & 14.24 & -37.13 & 0.565 & 1.19\\
+CLAHE-like & 11.36 & -7.63 & 0.465 & 1.76\\
+Denoise $\rightarrow$ Gamma & 15.50 & -12.04 & 0.625 & 0.59\\
+Gamma $\rightarrow$ Denoise & 15.50 & -12.04 & 0.625 & 0.59\\
+Denoise $\rightarrow$ CLAHE & 11.52 & 17.68 & 0.484 & 0.97\\
+CLAHE $\rightarrow$ Denoise & 12.74 & 19.40 & 0.569 & 0.89\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Descriptive Spread Over 20 Scene-Noise Cases}
+\label{tab:uncertainty}
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & Mean PSNR & SD & Approx. Interval & Mean NAI\\
+\midrule
+G$\rightarrow$D & 15.50 & 2.33 & 1.02 & 0.59\\
+D$\rightarrow$G & 15.50 & 2.33 & 1.02 & 0.59\\
+Gamma & 14.24 & 2.43 & 1.06 & 1.19\\
+C$\rightarrow$D & 12.74 & 3.10 & 1.36 & 0.89\\
+D$\rightarrow$C & 11.52 & 2.94 & 1.29 & 0.97\\
+CLAHE-like & 11.36 & 2.46 & 1.08 & 1.76\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The interval column in Table~\ref{tab:uncertainty} is a descriptive approximation over the 20 scene-noise cases. It should not be interpreted as a population-level confidence interval, because the samples are generated from four synthetic scenes crossed with five controlled noise levels rather than independently sampled real photographs.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=\linewidth,
+height=5.2cm,
+xlabel={Noise level $\sigma$},
+ylabel={NAI},
+xmin=0, xmax=0.12,
+ymin=0.45, ymax=2.05,
+grid=both,
+legend style={font=\scriptsize, at={(0.03,0.97)}, anchor=north west},
+tick label style={font=\scriptsize},
+label style={font=\footnotesize}
+]
+\addplot[color=noerblue, mark=square*] coordinates {(0,1.00) (0.025,1.12) (0.055,1.25) (0.085,1.29) (0.115,1.29)};
+\addlegendentry{Gamma}
+\addplot[color=noerred, mark=triangle*] coordinates {(0,1.71) (0.025,1.95) (0.055,1.85) (0.085,1.70) (0.115,1.59)};
+\addlegendentry{CLAHE}
+\addplot[color=noergreen, mark=diamond*] coordinates {(0,0.62) (0.025,0.59) (0.055,0.56) (0.085,0.58) (0.115,0.62)};
+\addlegendentry{Denoise-Gamma}
+\addplot[color=noerpurple, mark=pentagon*] coordinates {(0,0.93) (0.025,0.92) (0.055,0.88) (0.085,0.87) (0.115,0.86)};
+\addlegendentry{CLAHE-Denoise}
+\end{axis}
+\end{tikzpicture}
+\caption{Noise Amplification Index under different noise levels. CLAHE-like enhancement amplifies high-frequency residual error, while denoising pipelines reduce it below the noisy-input baseline.}
+\label{fig:nai_curve}
+\end{figure}
+
+\subsection{Operation-Order Sensitivity}
+Table~\ref{tab:order} and Fig.~\ref{fig:order_curve} show that the CLAHE-denoise pair is sensitive to operation order. Across all tested noise levels, applying CLAHE before denoising gives better PSNR than denoising before CLAHE. This suggests that local contrast expansion and denoising are not interchangeable.
+
+\begin{table}[t]
+\caption{CLAHE-Denoise Order Sensitivity}
+\label{tab:order}
+\centering
+\footnotesize
+\begin{tabular}{cccc}
+\toprule
+$\sigma$ & OSI-PSNR & OSI-SSIM & Better order\\
+\midrule
+0.000 & 0.72 & 0.046 & C $\rightarrow$ D\\
+0.025 & 1.36 & 0.084 & C $\rightarrow$ D\\
+0.055 & 1.66 & 0.111 & C $\rightarrow$ D\\
+0.085 & 1.37 & 0.103 & C $\rightarrow$ D\\
+0.115 & 0.99 & 0.082 & C $\rightarrow$ D\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=\linewidth,
+height=4.8cm,
+ybar,
+bar width=8pt,
+xlabel={Noise level $\sigma$},
+ylabel={OSI-PSNR},
+symbolic x coords={0,0.025,0.055,0.085,0.115},
+xtick=data,
+ymin=0, ymax=1.9,
+grid=major,
+tick label style={font=\scriptsize},
+label style={font=\footnotesize}
+]
+\addplot[color=noerorange, fill=noerorange!55] coordinates {(0,0.72) (0.025,1.36) (0.055,1.66) (0.085,1.37) (0.115,0.99)};
+\end{axis}
+\end{tikzpicture}
+\caption{Order sensitivity of the CLAHE-denoise pair. Sensitivity is highest near $\sigma=0.055$, showing that medium noise can make pipeline order especially important.}
+\label{fig:order_curve}
+\end{figure}
+
+\subsection{Composite Ranking}
+Table~\ref{tab:score} reports the composite NOER-Score. The denoise-gamma pipelines rank first because they combine strong PSNR/global SSIM, low NAI, and moderate stability. Gamma correction remains attractive when prototype runtime is the main concern, but it is less robust to increasing noise. CLAHE-denoise outperforms CLAHE-like enhancement alone because denoising after local contrast enhancement reduces residual artifacts.
+
+\begin{table}[t]
+\caption{Composite NOER-Score Ranking}
+\label{tab:score}
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Method & $Q$ & $R$ & $A$ & $T$ & Score\\
+\midrule
+Denoise $\rightarrow$ Gamma & 1.000 & 0.624 & 1.000 & 0.508 & 0.857\\
+Gamma $\rightarrow$ Denoise & 1.000 & 0.624 & 1.000 & 0.466 & 0.853\\
+Gamma & 0.659 & 0.350 & 0.841 & 0.970 & 0.659\\
+CLAHE $\rightarrow$ Denoise & 0.492 & 0.508 & 1.000 & 0.471 & 0.621\\
+Denoise $\rightarrow$ CLAHE & 0.077 & 0.531 & 1.000 & 0.474 & 0.461\\
+CLAHE-like & 0.000 & 0.724 & 0.568 & 0.980 & 0.421\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Pareto Trade-Off Analysis}
+Composite scores are useful, but a practical system may not accept a single weighting rule. Table~\ref{tab:pareto} therefore reports a Pareto analysis over three objectives in this prototype: maximize PSNR, minimize local JavaScript runtime, and minimize NAI. Denoise $\rightarrow$ Gamma is Pareto-optimal because it has the strongest quality and low NAI. Gamma correction is also Pareto-optimal because it is much faster in this implementation, even though it is less robust. CLAHE-like remains Pareto-optimal only because it is the fastest method in this local implementation; however, its low quality and high NAI make it a weak choice unless speed is the dominant requirement.
+
+\begin{table}[t]
+\caption{Pareto Analysis Over Quality, Runtime, and NAI}
+\label{tab:pareto}
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrc}
+\toprule
+Method & PSNR & Time (ms) & NAI & Pareto\\
+\midrule
+D$\rightarrow$G & 15.50 & 483.67 & 0.59 & yes\\
+Gamma & 14.24 & 15.69 & 1.19 & yes\\
+CLAHE-like & 11.36 & 10.25 & 1.76 & yes\\
+G$\rightarrow$D & 15.50 & 573.38 & 0.59 & no\\
+C$\rightarrow$D & 12.74 & 561.66 & 0.89 & no\\
+D$\rightarrow$C & 11.52 & 555.37 & 0.97 & no\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=\linewidth,
+height=4.9cm,
+ybar,
+bar width=7pt,
+xlabel={Pipeline},
+ylabel={NOER-Score},
+symbolic x coords={Gamma,CLAHE,D-G,G-D,D-C,C-D},
+xtick=data,
+ymin=0, ymax=0.95,
+grid=major,
+tick label style={font=\scriptsize},
+label style={font=\footnotesize},
+nodes near coords,
+nodes near coords style={font=\tiny, rotate=90, anchor=west}
+]
+\addplot[color=noerblue, fill=noerblue!45] coordinates {
+(Gamma,0.659)
+(CLAHE,0.421)
+(D-G,0.857)
+(G-D,0.853)
+(D-C,0.461)
+(C-D,0.621)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Composite NOER-Score ranking. Denoise-gamma pipelines remain the strongest within this synthetic benchmark when quality, robustness, artifact suppression, and prototype runtime are combined.}
+\label{fig:score_bar}
+\end{figure}
+
+\subsection{Score-Weight Sensitivity}
+Because any composite score depends on weights, this paper also tests several weighting schemes. Table~\ref{tab:weight_sensitivity} shows that Denoise $\rightarrow$ Gamma remains the top-ranked method under balanced, quality-heavy, robustness-heavy, efficiency-aware, and artifact-aware settings. This supports the stability of the main conclusion.
+
+\begin{table*}[t]
+\caption{NOER-Score Weight Sensitivity}
+\label{tab:weight_sensitivity}
+\centering
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+Configuration & 1st method & Score & 2nd method & Score & 3rd method & Score\\
+\midrule
+Balanced & Denoise $\rightarrow$ Gamma & 0.857 & Gamma $\rightarrow$ Denoise & 0.853 & Gamma & 0.659\\
+Quality-heavy & Denoise $\rightarrow$ Gamma & 0.913 & Gamma $\rightarrow$ Denoise & 0.909 & Gamma & 0.678\\
+Robustness-heavy & Denoise $\rightarrow$ Gamma & 0.819 & Gamma $\rightarrow$ Denoise & 0.815 & Gamma & 0.628\\
+Efficiency-aware & Denoise $\rightarrow$ Gamma & 0.777 & Gamma $\rightarrow$ Denoise & 0.765 & Gamma & 0.727\\
+Artifact-aware & Denoise $\rightarrow$ Gamma & 0.894 & Gamma $\rightarrow$ Denoise & 0.890 & Gamma & 0.726\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=\linewidth,
+height=5.0cm,
+xlabel={Runtime (ms)},
+ylabel={PSNR (dB)},
+xmin=0, xmax=610,
+ymin=8, ymax=17,
+grid=both,
+legend style={font=\scriptsize, at={(0.03,0.03)}, anchor=south west},
+tick label style={font=\scriptsize},
+label style={font=\footnotesize}
+]
+\addplot[only marks, mark=*, mark size=2.4pt, color=noerblue] coordinates {(15.69,14.42)};
+\addlegendentry{Gamma}
+\addplot[only marks, mark=square*, mark size=2.4pt, color=noerred] coordinates {(10.25,12.19)};
+\addlegendentry{CLAHE}
+\addplot[only marks, mark=diamond*, mark size=2.6pt, color=noergreen] coordinates {(483.67,15.66)};
+\addlegendentry{Denoise-Gamma}
+\addplot[only marks, mark=triangle*, mark size=2.6pt, color=noerpurple] coordinates {(561.66,13.52)};
+\addlegendentry{CLAHE-Denoise}
+\addplot[only marks, mark=pentagon*, mark size=2.4pt, color=black] coordinates {(469.33,8.60)};
+\addlegendentry{Median}
+\end{axis}
+\end{tikzpicture}
+\caption{Quality-runtime trade-off in the basic experiment. Gamma correction is fast in the local JavaScript prototype, while denoise-gamma gives higher quality at much higher runtime in the current implementation.}
+\label{fig:tradeoff}
+\end{figure}
+
+\subsection{Failure-Case Analysis}
+Table~\ref{tab:failure} lists the worst and best PSNR case for each method across the NOER sweep. The document scene is the hardest case for all evaluated methods because it contains high-contrast text-like structures and large bright paper regions, so brightness errors are strongly penalized. The street-like scene is often the easiest case because local illumination and colored lamp regions benefit from enhancement. This failure-case view is useful because it prevents the average score from hiding scene-specific weaknesses.
+
+\begin{table}[t]
+\caption{Failure and Best Cases Across the NOER Sweep}
+\label{tab:failure}
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccrc}
+\toprule
+Method & Worst scene & $\sigma$ & Worst PSNR & Best scene\\
+\midrule
+D$\rightarrow$C & Document & 0.000 & 6.44 & Street-like\\
+CLAHE-like & Document & 0.000 & 6.91 & Street-like\\
+C$\rightarrow$D & Document & 0.000 & 6.91 & Street-like\\
+Gamma & Document & 0.115 & 10.26 & Street-like\\
+D$\rightarrow$G & Document & 0.115 & 11.53 & Street-like\\
+G$\rightarrow$D & Document & 0.115 & 11.53 & Street-like\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Discussion}
+\subsection{Answering the Research Questions}
+For RQ1, both gamma correction and CLAHE-like enhancement improve visibility compared with the low-light input, but gamma correction gives a stronger PSNR and global SSIM improvement in this benchmark. For RQ2, combining denoising with enhancement improves the robustness of gamma-based enhancement and reduces NAI below 1, which means high-frequency residual error is suppressed relative to the noisy input. For RQ3, the CLAHE-denoise pair is order-sensitive, while the gamma-denoise pair is nearly order-invariant in this implementation. For RQ4, the best quality and composite score are achieved by denoise-gamma, while gamma correction is the fastest baseline in the current local implementation.
+
+\subsection{Hypothesis Evaluation}
+The results are consistent with H1: gamma correction improves average PSNR substantially, but its NRS is the most negative among the tested restoration methods. They are consistent with H2 because CLAHE-like enhancement has the highest NAI, indicating amplified high-frequency residual error. They are consistent with H3 because denoise-gamma reduces NAI to 0.59 and obtains the highest quality ranking. They are also consistent with H4: gamma-denoise and denoise-gamma are numerically equivalent in the current implementation, while CLAHE-denoise and denoise-CLAHE differ clearly in PSNR and global SSIM.
+
+\subsection{Why CLAHE Behaves Differently}
+Local contrast expansion can reveal useful texture and edges, but it can also enlarge local noise variations. This explains why the CLAHE-like enhancement baseline has a high NAI. When denoising is applied after this local contrast step, some amplified artifacts can be removed, which explains why CLAHE $\rightarrow$ Denoise is stronger than Denoise $\rightarrow$ CLAHE in this experiment. This explanation applies to the simplified CLAHE-like operator used here and should not be generalized to every CLAHE implementation without further testing.
+
+\subsection{Scope of the Innovation}
+The innovation in this paper is not a new neural network. It is a new evaluation protocol and scoring view for low-light restoration pipelines. This is appropriate for a one-week to medium-scale course project because it is reproducible, explainable, and extendable. The same NOER protocol can later be used to evaluate HVI-CIDNet, ReDDiT, Zero-DCE, or other learned LLIE models.
+
+\subsection{Reproducibility}
+The project exports all intermediate images, comparison strips, and CSV tables. The paper can be reproduced from the experiment script and the Overleaf package. The most important artifacts are the main LaTeX file, the four comparison-strip figures, the per-method summary CSV, the NOER robustness CSV, and the composite-score sensitivity CSV. This makes the work auditable even though it is a course-scale study.
+
+\subsection{Practical Implications}
+Within the tested prototype, gamma correction remains a strong lightweight baseline because it is fast and improves visibility. For a quality-focused synthetic pipeline, denoising should be included before or after global enhancement. For local contrast enhancement, denoising after the CLAHE-like step is preferable in this experiment because it reduces the artifacts introduced by local contrast expansion. Therefore, the practical recommendation for this controlled setting is not simply to choose the visually brightest method, but to choose the pipeline according to the expected noise level and implementation budget.
+
+\subsection{What Makes the Study More Than a Baseline Comparison}
+The main value of this study is not that it proves classical methods are state-of-the-art. They are not, and the deep LLIE methods reviewed in Section~II are not evaluated experimentally here. The value is that the experiment isolates a specific evaluation problem: low-light enhancement can change noise behavior, and operation order can change the result. The NOER protocol converts that observation into measurable quantities. This makes the project a useful bridge between a course experiment and a small publishable-style paper: the method is simple, but the evaluation question is concrete, reproducible, and extendable to modern models.
+
+\section{Threats to Validity}
+\subsection{Internal Validity}
+The implementation uses deterministic synthetic scenes and controlled noise levels, which improves reproducibility but may simplify the real imaging process. The median denoiser is also a simple baseline; stronger denoisers may change the trade-off.
+
+\subsection{Construct Validity}
+PSNR, global SSIM, and NAI measure different aspects of quality, but they still cannot fully capture human preference, color naturalness, local structure, or semantic usefulness. The NOER-Score is transparent, but it is a designed ranking metric rather than a universal ground truth.
+
+\subsection{External Validity}
+The conclusions are strongest for the tested synthetic setting. Real smartphone, surveillance, and raw-sensor images may contain spatially varying noise, demosaicing artifacts, compression artifacts, and camera-specific color processing. Future evaluation on real datasets is required before making deployment-level claims.
+
+\section{Limitations and Future Work}
+This study uses a synthetic benchmark, so Gaussian noise cannot fully represent real camera sensor noise. The scene set is intentionally small, and the compared methods are classical or lightweight baselines rather than trained deep models. Runtime is measured from a local JavaScript implementation and should not be compared directly with optimized CPU/GPU implementations or GPU-based papers. The descriptive spread table is useful for summarizing variation across scene-noise cases, but it is not a substitute for statistical testing on independently sampled real images. The NOER-Score is useful for ranking, but its weights are still a design choice; therefore, the weight-sensitivity test should be kept when adding new methods. Future work should add paired real datasets such as LOL and SID, test learned LLIE methods directly, include perceptual metrics such as LPIPS, evaluate color fidelity, and extend NOER to raw-image noise and real night photographs. A stronger follow-up study could also replace median filtering with modern blind denoisers and compare the same operation-order question on real smartphone images.
+
+\section{Conclusion}
+This paper presents NOER, a Noise-Order Enhancement Robustness protocol for evaluating low-light enhancement pipelines under controlled synthetic noise. The study shows that brightness improvement alone is not a sufficient evaluation goal in this setting. In the synthetic benchmark, denoise-gamma pipelines provide the best objective quality and composite NOER-Score, while the CLAHE-like enhancement baseline is more likely to amplify high-frequency residual error and is sensitive to pipeline order. These results support the view that low-light enhancement should be studied as a restoration pipeline involving visibility, noise, detail, order, and implementation cost. Before making deployment-level claims, NOER should be evaluated on paired real datasets, real night photographs, and modern learned LLIE models.
+
+\section*{Acknowledgment}
+This paper was prepared as part of an image processing course project. The experiments, CSV tables, and qualitative examples are generated from the local project files.
+
+\begin{thebibliography}{00}
+\bibitem{retinexnet}
+C. Wei, W. Wang, W. Yang, and J. Liu, ``Deep Retinex decomposition for low-light enhancement,'' in \emph{Proc. British Machine Vision Conference (BMVC)}, 2018. [Online]. Available: \url{https://arxiv.org/abs/1808.04560}
+
+\bibitem{sid}
+C. Chen, Q. Chen, J. Xu, and V. Koltun, ``Learning to see in the dark,'' in \emph{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2018, pp. 3291--3300. [Online]. Available: \url{https://arxiv.org/abs/1805.01934}
+
+\bibitem{kind}
+Y. Zhang, J. Zhang, and X. Guo, ``Kindling the darkness: A practical low-light image enhancer,'' in \emph{Proc. ACM Multimedia}, 2019, pp. 1632--1640. [Online]. Available: \url{https://arxiv.org/abs/1905.04161}
+
+\bibitem{zerodce}
+C. Guo, C. Li, J. Guo, C. C. Loy, J. Hou, S. Kwong, and R. Cong, ``Zero-reference deep curve estimation for low-light image enhancement,'' in \emph{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2020, pp. 1780--1789. [Online]. Available: \url{https://arxiv.org/abs/2001.06826}
+
+\bibitem{ruas}
+R. Liu, L. Ma, J. Zhang, X. Fan, and Z. Luo, ``Retinex-inspired unrolling with cooperative prior architecture search for low-light image enhancement,'' in \emph{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2021, pp. 10561--10570. [Online]. Available: \url{https://arxiv.org/abs/2012.05609}
+
+\bibitem{llflow}
+Y. Wang, R. Wan, W. Yang, H. Li, L.-P. Chau, and A. C. Kot, ``Low-light image enhancement with normalizing flow,'' in \emph{Proc. AAAI Conference on Artificial Intelligence}, 2022. [Online]. Available: \url{https://arxiv.org/abs/2109.05923}
+
+\bibitem{hvi}
+Q. Yan, Y. Feng, C. Zhang, G. Pang, K. Shi, P. Wu, W. Dong, J. Sun, and Y. Zhang, ``HVI: A new color space for low-light image enhancement,'' arXiv:2502.20272, 2025. [Online]. Available: \url{https://arxiv.org/abs/2502.20272}
+
+\bibitem{hvip}
+Q. Yan, K. Shi, Y. Feng, T. Hu, P. Wu, G. Pang, and Y. Zhang, ``HVI-CIDNet+: Beyond extreme darkness for low-light image enhancement,'' arXiv:2507.06814, 2025. [Online]. Available: \url{https://arxiv.org/abs/2507.06814}
+
+\bibitem{reddit}
+G. Lan, Q. Ma, Y. Yang, Z. Wang, D. Wang, X. Li, and B. Zhao, ``Efficient diffusion as low light enhancer,'' in \emph{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2025. [Online]. Available: \url{https://arxiv.org/abs/2410.12346}
+
+\bibitem{eamamba}
+Y.-C. Lin, Y.-S. Xu, H.-W. Chen, H.-K. Kuo, and C.-Y. Lee, ``EAMamba: Efficient all-around vision state space model for image restoration,'' arXiv:2506.22246, 2025. [Online]. Available: \url{https://arxiv.org/abs/2506.22246}
+
+\bibitem{clahe}
+K. Zuiderveld, ``Contrast limited adaptive histogram equalization,'' in \emph{Graphics Gems IV}. San Diego, CA, USA: Academic Press, 1994, pp. 474--485.
+
+\bibitem{ssim}
+Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, ``Image quality assessment: From error visibility to structural similarity,'' \emph{IEEE Transactions on Image Processing}, vol. 13, no. 4, pp. 600--612, 2004.
+
+\bibitem{lpips}
+R. Zhang, P. Isola, A. A. Efros, E. Shechtman, and O. Wang, ``The unreasonable effectiveness of deep features as a perceptual metric,'' in \emph{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2018, pp. 586--595. [Online]. Available: \url{https://arxiv.org/abs/1801.03924}
+\end{thebibliography}
+
+\end{document}

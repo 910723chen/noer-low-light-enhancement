@@ -1,0 +1,7 @@
+﻿"method","mean_psnr","runtime_ms","mean_nai","pareto_front"
+"Denoise -> Gamma","15.501","483.67","0.592","True"
+"Gamma correction","14.236","15.69","1.189","True"
+"CLAHE-like","11.364","10.25","1.761","True"
+"Gamma -> Denoise","15.501","573.38","0.592","False"
+"CLAHE -> Denoise","12.741","561.66","0.892","False"
+"Denoise -> CLAHE","11.522","555.37","0.972","False"

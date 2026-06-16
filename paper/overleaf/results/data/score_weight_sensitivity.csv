@@ -1,0 +1,6 @@
+﻿"configuration","first","first_score","second","second_score","third","third_score"
+"Balanced","Denoise -> Gamma","0.857","Gamma -> Denoise","0.853","Gamma correction","0.659"
+"Quality-heavy","Denoise -> Gamma","0.913","Gamma -> Denoise","0.909","Gamma correction","0.678"
+"Robustness-heavy","Denoise -> Gamma","0.819","Gamma -> Denoise","0.815","Gamma correction","0.628"
+"Efficiency-aware","Denoise -> Gamma","0.777","Gamma -> Denoise","0.765","Gamma correction","0.727"
+"Artifact-aware","Denoise -> Gamma","0.894","Gamma -> Denoise","0.89","Gamma correction","0.726"

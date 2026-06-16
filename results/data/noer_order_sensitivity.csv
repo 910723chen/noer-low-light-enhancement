@@ -1,0 +1,11 @@
+operation_pair,noise_sigma,order_sensitivity_psnr,order_sensitivity_ssim,better_order_by_psnr
+Gamma/Denoise,0,0,0,Denoise -> Gamma
+CLAHE/Denoise,0,0.7175607602054974,0.04638823052326163,CLAHE -> Denoise
+Gamma/Denoise,0.025,0,0,Denoise -> Gamma
+CLAHE/Denoise,0.025,1.358413663156668,0.08354714567762478,CLAHE -> Denoise
+Gamma/Denoise,0.055,0,0,Denoise -> Gamma
+CLAHE/Denoise,0.055,1.6555472500352515,0.11067540180336033,CLAHE -> Denoise
+Gamma/Denoise,0.085,0,0,Denoise -> Gamma
+CLAHE/Denoise,0.085,1.3742210022336003,0.10289545481680207,CLAHE -> Denoise
+Gamma/Denoise,0.115,0,0,Denoise -> Gamma
+CLAHE/Denoise,0.115,0.993267879591933,0.08227073501988913,CLAHE -> Denoise

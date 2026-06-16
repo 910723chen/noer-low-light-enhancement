@@ -1,0 +1,8 @@
+﻿"method","psnr_auc","normalized_psnr_auc","min_psnr","max_psnr"
+"Gamma -> Denoise","1.7848","15.52","14.658","16.032"
+"Denoise -> Gamma","1.7848","15.52","14.658","16.032"
+"Gamma correction","1.636","14.226","11.973","16.035"
+"CLAHE -> Denoise","1.4896","12.953","10.988","13.619"
+"Denoise -> CLAHE","1.3375","11.63","10.27","12.244"
+"CLAHE-like","1.3279","11.547","10.311","12.182"
+"Noisy low-light input","0.9836","8.553","8.45","8.639"

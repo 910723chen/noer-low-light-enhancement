@@ -1,0 +1,7 @@
+﻿"method","delta_psnr_vs_noisy","delta_ssim_vs_noisy","nai_change_vs_noisy","psnr_slope"
+"Gamma -> Denoise","6.947","0.4","-0.408","-12.038"
+"Denoise -> Gamma","6.947","0.4","-0.408","-12.038"
+"Gamma correction","5.682","0.34","0.189","-37.126"
+"CLAHE -> Denoise","4.188","0.344","-0.108","19.399"
+"Denoise -> CLAHE","2.968","0.259","-0.028","17.676"
+"CLAHE-like","2.811","0.24","0.761","-7.628"

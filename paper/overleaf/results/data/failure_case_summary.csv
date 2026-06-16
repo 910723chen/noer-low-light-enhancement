@@ -1,0 +1,7 @@
+﻿"method","worst_scene","worst_noise","worst_psnr","best_scene","best_noise","best_psnr"
+"Denoise -> CLAHE","document","0","6.436","street_like","0.055","16.272"
+"CLAHE-like","document","0","6.911","street_like","0.025","16.445"
+"CLAHE -> Denoise","document","0","6.913","street_like","0.055","17.919"
+"Gamma correction","document","0.115","10.262","street_like","0","18.483"
+"Denoise -> Gamma","document","0.115","11.533","street_like","0","18.486"
+"Gamma -> Denoise","document","0.115","11.533","street_like","0","18.486"

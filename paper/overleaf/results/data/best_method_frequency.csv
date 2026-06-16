@@ -1,0 +1,7 @@
+﻿"method","best_psnr_or_tied_count","best_ssim_or_tied_count"
+"Denoise -> Gamma","17","7"
+"Gamma -> Denoise","17","7"
+"Gamma correction","2","7"
+"CLAHE -> Denoise","1","6"
+"Denoise -> CLAHE","0","0"
+"CLAHE-like","0","0"

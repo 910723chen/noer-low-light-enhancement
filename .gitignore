@@ -1,0 +1,29 @@
+# OS/editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# Node dependencies
+node_modules/
+.npm-cache/
+
+# Local temp/build folders
+tmp/
+build/
+dist/
+
+# Duplicate archive exports are intentionally excluded.
+*.zip

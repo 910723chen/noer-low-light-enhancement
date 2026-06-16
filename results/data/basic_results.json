@@ -1,0 +1,438 @@
+{
+  "rows": [
+    {
+      "scene": "objects",
+      "method": "Low-light input",
+      "input_type": "low-light",
+      "psnr": 8.495137841063812,
+      "ssim_global": 0.2408981752334467,
+      "mae": 0.3400880659341583,
+      "mean_luminance": 0.12306637412614328,
+      "edge_magnitude": 0.020288807067763853,
+      "runtime_ms": 0.3573875000000015
+    },
+    {
+      "scene": "objects",
+      "method": "Gamma correction",
+      "input_type": "noisy low-light",
+      "psnr": 15.04704943131571,
+      "ssim_global": 0.5569061228328083,
+      "mae": 0.14358755222920175,
+      "mean_luminance": 0.3962097605502236,
+      "edge_magnitude": 0.14812964033054807,
+      "runtime_ms": 4.499474999999997
+    },
+    {
+      "scene": "objects",
+      "method": "CLAHE-like",
+      "input_type": "noisy low-light",
+      "psnr": 12.328484971194138,
+      "ssim_global": 0.40526172424483475,
+      "mae": 0.19561122388228067,
+      "mean_luminance": 0.27342128791916076,
+      "edge_magnitude": 0.19938527518395258,
+      "runtime_ms": 9.504462500000002
+    },
+    {
+      "scene": "objects",
+      "method": "Median denoise",
+      "input_type": "noisy low-light",
+      "psnr": 8.469857022280614,
+      "ssim_global": 0.23139605920050257,
+      "mae": 0.3398924864425332,
+      "mean_luminance": 0.12332205456421855,
+      "edge_magnitude": 0.028029934774409994,
+      "runtime_ms": 173.65513750000002
+    },
+    {
+      "scene": "objects",
+      "method": "Denoise -> Gamma",
+      "input_type": "noisy low-light",
+      "psnr": 16.330282600544365,
+      "ssim_global": 0.6324799439382597,
+      "mae": 0.12138743240270362,
+      "mean_luminance": 0.4126016277172218,
+      "edge_magnitude": 0.04849435403926053,
+      "runtime_ms": 238.5420625
+    },
+    {
+      "scene": "objects",
+      "method": "Gamma -> Denoise",
+      "input_type": "noisy low-light",
+      "psnr": 16.330282600544365,
+      "ssim_global": 0.6324799439382597,
+      "mae": 0.12138743240270362,
+      "mean_luminance": 0.4126016277172218,
+      "edge_magnitude": 0.04849435403926053,
+      "runtime_ms": 585.1563874999999
+    },
+    {
+      "scene": "objects",
+      "method": "Denoise -> CLAHE",
+      "input_type": "noisy low-light",
+      "psnr": 11.420957362927464,
+      "ssim_global": 0.422060272463652,
+      "mae": 0.23022320685840927,
+      "mean_luminance": 0.2178420600761503,
+      "edge_magnitude": 0.08090627664876834,
+      "runtime_ms": 563.8906124999999
+    },
+    {
+      "scene": "objects",
+      "method": "CLAHE -> Denoise",
+      "input_type": "noisy low-light",
+      "psnr": 13.383122371316656,
+      "ssim_global": 0.5434893518649574,
+      "mae": 0.17638654479797258,
+      "mean_luminance": 0.2674443497533316,
+      "edge_magnitude": 0.07550804002632686,
+      "runtime_ms": 578.0285125
+    },
+    {
+      "scene": "document",
+      "method": "Low-light input",
+      "input_type": "low-light",
+      "psnr": 5.51370964926403,
+      "ssim_global": 0.24785549329215045,
+      "mae": 0.49156035688162686,
+      "mean_luminance": 0.18790333751582813,
+      "edge_magnitude": 0.02844004762553146,
+      "runtime_ms": 0.7576125000000502
+    },
+    {
+      "scene": "document",
+      "method": "Gamma correction",
+      "input_type": "noisy low-light",
+      "psnr": 11.554998339690243,
+      "ssim_global": 0.6501816327068369,
+      "mae": 0.24492664736586534,
+      "mean_luminance": 0.4825991342438731,
+      "edge_magnitude": 0.12274777317964126,
+      "runtime_ms": 19.619975000000068
+    },
+    {
+      "scene": "document",
+      "method": "CLAHE-like",
+      "input_type": "noisy low-light",
+      "psnr": 8.820921690192092,
+      "ssim_global": 0.5293731183777682,
+      "mae": 0.3119990094340532,
+      "mean_luminance": 0.3655153316662887,
+      "edge_magnitude": 0.20116648075606114,
+      "runtime_ms": 10.668912499999806
+    },
+    {
+      "scene": "document",
+      "method": "Median denoise",
+      "input_type": "noisy low-light",
+      "psnr": 5.485036185341472,
+      "ssim_global": 0.23712971190132875,
+      "mae": 0.49168657670574584,
+      "mean_luminance": 0.18783240648486701,
+      "edge_magnitude": 0.035710305516227225,
+      "runtime_ms": 550.6261625000002
+    },
+    {
+      "scene": "document",
+      "method": "Denoise -> Gamma",
+      "input_type": "noisy low-light",
+      "psnr": 11.851307007636702,
+      "ssim_global": 0.621340104597289,
+      "mae": 0.239106247826219,
+      "mean_luminance": 0.49256474273228645,
+      "edge_magnitude": 0.05238848308084318,
+      "runtime_ms": 534.7872625
+    },
+    {
+      "scene": "document",
+      "method": "Gamma -> Denoise",
+      "input_type": "noisy low-light",
+      "psnr": 11.851307007636702,
+      "ssim_global": 0.621340104597289,
+      "mae": 0.239106247826219,
+      "mean_luminance": 0.49256474273228645,
+      "edge_magnitude": 0.05238848308084318,
+      "runtime_ms": 571.679275
+    },
+    {
+      "scene": "document",
+      "method": "Denoise -> CLAHE",
+      "input_type": "noisy low-light",
+      "psnr": 7.940290981007962,
+      "ssim_global": 0.46475005788328727,
+      "mae": 0.357277677662773,
+      "mean_luminance": 0.3122804584313206,
+      "edge_magnitude": 0.09018984352034086,
+      "runtime_ms": 562.8652750000001
+    },
+    {
+      "scene": "document",
+      "method": "CLAHE -> Denoise",
+      "input_type": "noisy low-light",
+      "psnr": 9.153303418129378,
+      "ssim_global": 0.564922687703641,
+      "mae": 0.30552484486143633,
+      "mean_luminance": 0.3615875792226943,
+      "edge_magnitude": 0.0870970220013547,
+      "runtime_ms": 548.1358499999997
+    },
+    {
+      "scene": "texture",
+      "method": "Low-light input",
+      "input_type": "low-light",
+      "psnr": 8.501654683397662,
+      "ssim_global": 0.24425803433973556,
+      "mae": 0.3437143045662587,
+      "mean_luminance": 0.12944828821275833,
+      "edge_magnitude": 0.020359493566930134,
+      "runtime_ms": 1.0952250000000276
+    },
+    {
+      "scene": "texture",
+      "method": "Gamma correction",
+      "input_type": "noisy low-light",
+      "psnr": 15.280092972358233,
+      "ssim_global": 0.5620775229423312,
+      "mae": 0.13662003322066832,
+      "mean_luminance": 0.40897978214401876,
+      "edge_magnitude": 0.14116995619753275,
+      "runtime_ms": 19.309762500000033
+    },
+    {
+      "scene": "texture",
+      "method": "CLAHE-like",
+      "input_type": "noisy low-light",
+      "psnr": 12.541237316488056,
+      "ssim_global": 0.5392973792328674,
+      "mae": 0.19355288853192987,
+      "mean_luminance": 0.2952698639840421,
+      "edge_magnitude": 0.19759887930182174,
+      "runtime_ms": 10.349887500000477
+    },
+    {
+      "scene": "texture",
+      "method": "Median denoise",
+      "input_type": "noisy low-light",
+      "psnr": 8.469601587462142,
+      "ssim_global": 0.23366534847548875,
+      "mae": 0.34408221805686057,
+      "mean_luminance": 0.12943163147686373,
+      "edge_magnitude": 0.0285710700416076,
+      "runtime_ms": 553.3600124999994
+    },
+    {
+      "scene": "texture",
+      "method": "Denoise -> Gamma",
+      "input_type": "noisy low-light",
+      "psnr": 16.61457028717264,
+      "ssim_global": 0.6145983865463377,
+      "mae": 0.11524323626534283,
+      "mean_luminance": 0.4242844922284287,
+      "edge_magnitude": 0.046458819327653236,
+      "runtime_ms": 589.6404875000007
+    },
+    {
+      "scene": "texture",
+      "method": "Gamma -> Denoise",
+      "input_type": "noisy low-light",
+      "psnr": 16.61457028717264,
+      "ssim_global": 0.6145983865463377,
+      "mae": 0.11524323626534283,
+      "mean_luminance": 0.4242844922284287,
+      "edge_magnitude": 0.046458819327653236,
+      "runtime_ms": 564.0954999999994
+    },
+    {
+      "scene": "texture",
+      "method": "Denoise -> CLAHE",
+      "input_type": "noisy low-light",
+      "psnr": 11.814080077914564,
+      "ssim_global": 0.5724600396520172,
+      "mae": 0.22389276338290057,
+      "mean_luminance": 0.24153015182195425,
+      "edge_magnitude": 0.08052037718968065,
+      "runtime_ms": 572.1310999999996
+    },
+    {
+      "scene": "texture",
+      "method": "CLAHE -> Denoise",
+      "input_type": "noisy low-light",
+      "psnr": 13.666191495815408,
+      "ssim_global": 0.6762523181421887,
+      "mae": 0.17465722173745188,
+      "mean_luminance": 0.2908250853905449,
+      "edge_magnitude": 0.07601729007100111,
+      "runtime_ms": 580.4058874999992
+    },
+    {
+      "scene": "street_like",
+      "method": "Low-light input",
+      "input_type": "low-light",
+      "psnr": 12.046639325555716,
+      "ssim_global": 0.23889702381535893,
+      "mae": 0.21952699325191824,
+      "mean_luminance": 0.0798636309636127,
+      "edge_magnitude": 0.02258614043514988,
+      "runtime_ms": 0.8148750000000291
+    },
+    {
+      "scene": "street_like",
+      "method": "Gamma correction",
+      "input_type": "noisy low-light",
+      "psnr": 15.790697009169467,
+      "ssim_global": 0.5766844288297261,
+      "mae": 0.1327382738237688,
+      "mean_luminance": 0.3158530120755515,
+      "edge_magnitude": 0.18604263541746957,
+      "runtime_ms": 19.31296249999832
+    },
+    {
+      "scene": "street_like",
+      "method": "CLAHE-like",
+      "input_type": "noisy low-light",
+      "psnr": 15.070876058719504,
+      "ssim_global": 0.601117516241451,
+      "mae": 0.14233115388101567,
+      "mean_luminance": 0.2220297675616578,
+      "edge_magnitude": 0.18879800328615273,
+      "runtime_ms": 10.481775000000198
+    },
+    {
+      "scene": "street_like",
+      "method": "Median denoise",
+      "input_type": "noisy low-light",
+      "psnr": 11.974322199422868,
+      "ssim_global": 0.22459618033676612,
+      "mae": 0.21939707999221889,
+      "mean_luminance": 0.07985000046371087,
+      "edge_magnitude": 0.03013526961690098,
+      "runtime_ms": 599.6978749999998
+    },
+    {
+      "scene": "street_like",
+      "method": "Denoise -> Gamma",
+      "input_type": "noisy low-light",
+      "psnr": 17.83630655563748,
+      "ssim_global": 0.6589242282139512,
+      "mae": 0.10082040216283635,
+      "mean_luminance": 0.3382764073582392,
+      "edge_magnitude": 0.06876751169126756,
+      "runtime_ms": 571.7299249999996
+    },
+    {
+      "scene": "street_like",
+      "method": "Gamma -> Denoise",
+      "input_type": "noisy low-light",
+      "psnr": 17.83630655563748,
+      "ssim_global": 0.6589242282139512,
+      "mae": 0.10082040216283635,
+      "mean_luminance": 0.3382764073582392,
+      "edge_magnitude": 0.06876751169126756,
+      "runtime_ms": 572.5907874999994
+    },
+    {
+      "scene": "street_like",
+      "method": "Denoise -> CLAHE",
+      "input_type": "noisy low-light",
+      "psnr": 16.29714749361329,
+      "ssim_global": 0.5920359098069286,
+      "mae": 0.11613403022181501,
+      "mean_luminance": 0.18158378583902535,
+      "edge_magnitude": 0.08232130930900257,
+      "runtime_ms": 522.6042499999985
+    },
+    {
+      "scene": "street_like",
+      "method": "CLAHE -> Denoise",
+      "input_type": "noisy low-light",
+      "psnr": 17.863997180087058,
+      "ssim_global": 0.7135139693580717,
+      "mae": 0.09605365946567414,
+      "mean_luminance": 0.2130239221860512,
+      "edge_magnitude": 0.08032395964336951,
+      "runtime_ms": 540.0639124999998
+    }
+  ],
+  "methodSummary": [
+    {
+      "method": "Low-light input",
+      "input_type": "low-light",
+      "avg_psnr": 8.639285374820306,
+      "avg_ssim_global": 0.2429771816701729,
+      "avg_mae": 0.3487224301584905,
+      "avg_mean_luminance": 0.1300704077045856,
+      "avg_edge_magnitude": 0.02291862217384383,
+      "avg_runtime_ms": 0.7562750000000271
+    },
+    {
+      "method": "Gamma correction",
+      "input_type": "noisy low-light",
+      "avg_psnr": 14.418209438133413,
+      "avg_ssim_global": 0.5864624268279256,
+      "avg_mae": 0.16446812665987603,
+      "avg_mean_luminance": 0.40091042225341667,
+      "avg_edge_magnitude": 0.1495225012812979,
+      "avg_runtime_ms": 15.685543749999605
+    },
+    {
+      "method": "CLAHE-like",
+      "input_type": "noisy low-light",
+      "avg_psnr": 12.190380009148448,
+      "avg_ssim_global": 0.5187624345242303,
+      "avg_mae": 0.21087356893231984,
+      "avg_mean_luminance": 0.2890590627827873,
+      "avg_edge_magnitude": 0.19673715963199703,
+      "avg_runtime_ms": 10.25125937500012
+    },
+    {
+      "method": "Median denoise",
+      "input_type": "noisy low-light",
+      "avg_psnr": 8.599704248626775,
+      "avg_ssim_global": 0.23169682497852154,
+      "avg_mae": 0.34876459029933965,
+      "avg_mean_luminance": 0.13010902324741502,
+      "avg_edge_magnitude": 0.030611644987286447,
+      "avg_runtime_ms": 469.3347968749998
+    },
+    {
+      "method": "Denoise -> Gamma",
+      "input_type": "noisy low-light",
+      "avg_psnr": 15.658116612747797,
+      "avg_ssim_global": 0.6318356658239593,
+      "avg_mae": 0.14413932966427545,
+      "avg_mean_luminance": 0.41693181750904407,
+      "avg_edge_magnitude": 0.05402729203475612,
+      "avg_runtime_ms": 483.6749343750001
+    },
+    {
+      "method": "Gamma -> Denoise",
+      "input_type": "noisy low-light",
+      "avg_psnr": 15.658116612747797,
+      "avg_ssim_global": 0.6318356658239593,
+      "avg_mae": 0.14413932966427545,
+      "avg_mean_luminance": 0.41693181750904407,
+      "avg_edge_magnitude": 0.05402729203475612,
+      "avg_runtime_ms": 573.3804874999996
+    },
+    {
+      "method": "Denoise -> CLAHE",
+      "input_type": "noisy low-light",
+      "avg_psnr": 11.86811897886582,
+      "avg_ssim_global": 0.5128265699514712,
+      "avg_mae": 0.23188191953147447,
+      "avg_mean_luminance": 0.23830911404211264,
+      "avg_edge_magnitude": 0.0834844516669481,
+      "avg_runtime_ms": 555.3728093749995
+    },
+    {
+      "method": "CLAHE -> Denoise",
+      "input_type": "noisy low-light",
+      "avg_psnr": 13.516653616337123,
+      "avg_ssim_global": 0.6245445817672146,
+      "avg_mae": 0.18815556771563374,
+      "avg_mean_luminance": 0.2832202341381555,
+      "avg_edge_magnitude": 0.07973657793551304,
+      "avg_runtime_ms": 561.6585406249997
+    }
+  ]
+}

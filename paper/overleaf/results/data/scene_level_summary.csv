@@ -1,0 +1,5 @@
+﻿"scene","best_psnr_method","best_psnr","best_ssim_method","best_ssim","denoise_gamma_psnr","clahe_denoise_psnr"
+"document","Gamma -> Denoise","11.851","Gamma correction","0.65","11.851","9.153"
+"objects","Gamma -> Denoise","16.33","Gamma -> Denoise","0.632","16.33","13.383"
+"street_like","CLAHE -> Denoise","17.864","CLAHE -> Denoise","0.714","17.836","17.864"
+"texture","Gamma -> Denoise","16.615","CLAHE -> Denoise","0.676","16.615","13.666"

@@ -1,0 +1,12 @@
+{
+  "name": "noer-low-light-enhancement",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "experiment": "node scripts/run_basic_experiments.mjs"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
+  }
+}
